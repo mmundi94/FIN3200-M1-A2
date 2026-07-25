@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NorthBridge Tax Policy Decision Simulator — Practice Activity</title>
+<style>
+  :root{
+    --bg:#f4f2ec;
+    --panel:#ffffff;
+    --ink:#1d2b26;
+    --muted:#5f6b64;
+    --line:#e6e3d9;
+    --primary:#0b6b4f;
+    --primary-dark:#085840;
+    --primary-soft:#e5f2ec;
+    --accent:#c2571b;
+    --accent-soft:#f8ede2;
+    --ok:#15803d;
+    --ok-soft:#e7f4ec;
+    --warn:#9a4d07;
+    --warn-soft:#f9efdd;
+    --shadow:0 12px 34px rgba(29,43,38,.10);
+    --radius:16px;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 460px at 0% -6%, #e7efe6 0%, rgba(231,239,230,0) 60%),
+      radial-gradient(820px 420px at 108% 0%, #f6e7d6 0%, rgba(246,231,214,0) 55%),
+      var(--bg);
+    padding:28px 16px 64px;
+  }
+  .wrap{max-width:840px;margin:0 auto}
+
+  .masthead{margin-bottom:18px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--primary);background:var(--primary-soft);padding:6px 12px;border-radius:999px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  h1.title{font-family:var(--serif);font-size:31px;line-height:1.14;margin:14px 0 8px;font-weight:700;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:15px;margin:0;max-width:64ch}
+  .brandline{margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+
+  .progress-shell{margin:22px 0 8px}
+  .progress-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .progress-meta .step{font-weight:700;font-size:13px}
+  .progress-meta .pct{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  .track{height:10px;background:#e2ddd0;border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px;transition:width .35s ease}
+  .pips{display:flex;gap:6px;margin-top:10px}
+  .pip{flex:1;height:6px;border-radius:999px;background:#e2ddd0}
+  .pip.done{background:var(--primary)}
+  .pip.current{background:var(--accent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;margin-top:16px}
+  .scenario-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+  .badge{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:800;font-size:15px;font-family:var(--mono)}
+  .badge.final{background:var(--accent)}
+  .scenario-head h2{margin:0;font-family:var(--serif);font-size:21px;font-weight:700}
+  .scenario-head .tag{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+
+  .situation{background:var(--accent-soft);border:1px solid #eeddc9;border-left:4px solid var(--accent);border-radius:12px;padding:15px 16px;font-size:15.5px;margin-bottom:22px}
+
+  fieldset{border:none;margin:0 0 22px;padding:0}
+  legend{font-weight:700;font-size:15px;padding:0;margin-bottom:12px;display:flex;gap:8px;align-items:baseline}
+  legend .qn{font-family:var(--mono);font-size:12px;color:#fff;background:var(--primary);border-radius:6px;padding:2px 7px;font-weight:700;flex:0 0 auto}
+  .options{display:grid;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
+  .opt:hover{border-color:#c9c4b4}
+  .opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--primary);flex:0 0 auto}
+  .opt .opt-text{font-size:14.5px}
+  .opt:focus-within{box-shadow:0 0 0 3px rgba(11,107,79,.22);border-color:var(--primary)}
+  .opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+  .opt.locked{cursor:default;opacity:.96}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .btn{appearance:none;border:none;cursor:pointer;font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px;font-family:var(--sans);transition:transform .05s,background .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-primary:disabled{background:#b7c3bd;cursor:not-allowed}
+  .btn-ghost{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-ghost:hover{background:var(--primary-soft)}
+  .btn-warn{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn-warn:hover{background:var(--accent-soft)}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(11,107,79,.35)}
+
+  .feedback{margin-top:20px;display:none}
+  .feedback.show{display:block}
+  .fb-item{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px;border:1px solid transparent}
+  .fb-item .mk{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;font-family:var(--mono)}
+  .fb-item.ok{background:var(--ok-soft);border-color:#bfe3cb}
+  .fb-item.ok .mk{background:var(--ok)}
+  .fb-item.no{background:var(--warn-soft);border-color:#eddcbc}
+  .fb-item.no .mk{background:var(--warn)}
+  .fb-item .fb-label{font-weight:700;display:block;margin-bottom:1px}
+  .fb-status{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .fb-item.ok .fb-status{color:var(--ok)}
+  .fb-item.no .fb-status{color:var(--warn)}
+
+  .result-hero{text-align:center;padding:8px 0 4px}
+  .result-hero .big{font-size:44px;font-weight:800;font-family:var(--mono);letter-spacing:-.02em}
+  .result-hero .lbl{color:var(--muted);font-size:14px}
+  .rings{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+  .ring{flex:1 1 150px;max-width:210px;background:#faf8f2;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .ring .num{font-size:26px;font-weight:800;font-family:var(--mono)}
+  .ring .cap{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .summary{margin-top:20px}
+  .summary h3{font-size:15px;margin:0 0 12px}
+  .cat{margin-bottom:14px}
+  .cat .crow{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+  .cat .crow .cname{font-weight:600}
+  .cat .crow .cscore{font-family:var(--mono);color:var(--muted)}
+  .cat .cbar{height:9px;background:#e6e2d6;border-radius:999px;overflow:hidden}
+  .cat .cfill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+  .insight{background:var(--primary-soft);border:1px solid #cfe6dc;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px}
+  .completion{background:#faf8f2;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;font-size:14.5px;color:#33463e}
+
+  .review-item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+  .review-item h4{margin:0 0 4px;font-family:var(--serif);font-size:16px}
+  .review-item .rtag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .rblock{padding:10px 0;border-top:1px dashed #edeade}
+  .rblock:first-of-type{border-top:none}
+  .rq{font-weight:700;font-size:13.5px;margin-bottom:6px}
+  .rline{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin-bottom:4px}
+  .rline .chip{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;margin-top:2px}
+  .chip.your{background:var(--primary-soft);color:var(--primary-dark)}
+  .chip.key{background:var(--ok-soft);color:var(--ok)}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(29,43,38,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 8px;font-family:var(--serif);font-size:20px}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+  .modal .actions{justify-content:flex-end}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  footer.tinyfoot{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <span class="eyebrow"><span class="dot"></span>Practice Activity</span>
+    <h1 class="title">NorthBridge Tax Policy Decision Simulator</h1>
+    <p class="subtitle">You're a business analyst at NorthBridge Manufacturing Inc. In each situation, identify the tax policy principle that fits best, then choose the strongest business response. Tax policy should inform a decision — not be the only reason for making it.</p>
+    <div class="brandline">FIN3200 · Section 3: Tax Policy Principles · Nexford University</div>
+  </header>
+
+  <div class="progress-shell" id="progressShell">
+    <div class="progress-meta">
+      <span class="step" id="stepText">Decision 1 of 5</span>
+      <span class="pct" id="pctText">0% complete</span>
+    </div>
+    <div class="track" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="pips" id="pips" aria-hidden="true"></div>
+  </div>
+
+  <main id="stage" aria-live="polite"></main>
+  <footer class="tinyfoot">Practice only — scenarios are illustrative and not tax or legal advice.</footer>
+</div>
+
+<!-- Restart confirmation modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mBody">
+  <div class="modal">
+    <h3 id="mTitle">Restart the activity?</h3>
+    <p id="mBody">This will clear all of your current answers and take you back to Decision 1. This cannot be undone.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="mCancel">Keep my progress</button>
+      <button type="button" class="btn btn-warn" id="mConfirm">Yes, restart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- Content ---------------- */
+var PRINCIPLES = ["Fairness","Efficiency","Simplicity","Certainty","Revenue Sufficiency"];
+
+var STEPS = [
+  {
+    tag:"Decision 1 · Consistent Treatment",
+    heading:"Same rules for similar manufacturers",
+    scenario:"NorthBridge learns that a new state policy applies the same eligibility requirements to every manufacturer with similar investment levels and employment commitments.",
+    fields:[
+      { key:"principle", category:"principle", legend:"Which tax policy principle is most relevant?",
+        options:["Certainty","Fairness","Efficiency","Revenue Sufficiency"], answer:"Fairness",
+        ok:"Fairness is the most relevant principle because the policy applies the same published requirements to manufacturers in similar circumstances.",
+        no:"Fairness concerns whether similar businesses receive consistent treatment under the same published rules. This scenario is about equal eligibility requirements — not predictability, compliance cost, or funding public services." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Assume NorthBridge automatically qualifies because it is a large employer.",
+          "Review whether NorthBridge meets the same eligibility requirements as other qualifying manufacturers before including the policy in its financial plan.",
+          "Request different rules based on the company's market position.",
+          "Ignore the eligibility criteria and estimate the benefit independently."
+        ],
+        answer:"Review whether NorthBridge meets the same eligibility requirements as other qualifying manufacturers before including the policy in its financial plan.",
+        ok:"Fairness means consistent treatment, not preferential treatment. Confirm NorthBridge meets the same published criteria before relying on the benefit.",
+        no:"Fairness is about consistent treatment under the same rules — not automatic qualification, special treatment, or ignoring the criteria. Verify NorthBridge meets the same requirements as other qualifying manufacturers." }
+    ]
+  },
+  {
+    tag:"Decision 2 · Administrative Burden",
+    heading:"Two states, two compliance costs",
+    scenario:"NorthBridge is comparing two state expansion options. One state has a slightly lower tax rate but requires several separate filings and frequent manual reporting. The other has a slightly higher rate but uses one clear reporting process.",
+    fields:[
+      { key:"principle", category:"principle", legend:"Which tax policy principle is most relevant?",
+        options:["Simplicity","Efficiency","Fairness","Revenue Sufficiency"], answer:"Efficiency",
+        ok:"Efficiency is most relevant because the decision weighs the tax amount against the administrative cost of compliance — not just the rate.",
+        no:"Efficiency concerns minimizing total cost, including administrative burden and disruption to productive activity. The lowest rate isn't automatically best when compliance costs are high." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Choose the state with the lowest tax rate regardless of reporting requirements.",
+          "Choose the state with fewer filings without comparing the tax cost.",
+          "Compare the total financial and operational cost of both locations, including reporting time, staffing needs, and tax obligations.",
+          "Delay the expansion until tax rates change in one of the states."
+        ],
+        answer:"Compare the total financial and operational cost of both locations, including reporting time, staffing needs, and tax obligations.",
+        ok:"The lowest tax rate is not always the most efficient option. Compare total cost — the tax plus the time and staffing needed to comply.",
+        no:"Efficiency means weighing both the tax amount and the cost of compliance. Compare the full financial and operational cost of each location rather than one factor alone." }
+    ]
+  },
+  {
+    tag:"Decision 3 · Clear Reporting Rules",
+    heading:"Instructions the team can't apply",
+    scenario:"A local tax authority introduces a new reporting requirement, but the instructions use unclear terms and provide conflicting examples. NorthBridge's finance team cannot determine which transactions must be reported.",
+    fields:[
+      { key:"principle", category:"principle", legend:"Which tax policy principle is most relevant?",
+        options:["Certainty","Simplicity","Efficiency","Fairness"], answer:"Simplicity",
+        ok:"Simplicity is most relevant because tax rules should be clear and practical enough to understand, calculate, and report.",
+        no:"Simplicity concerns whether rules are clear enough to apply. The problem here is confusing instructions and conflicting examples — not consistency, cost, or funding." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "File based on a best guess and correct it later if needed.",
+          "Seek official clarification before filing and document the interpretation used by the finance team.",
+          "Skip the new reporting requirement until the rules are rewritten.",
+          "Choose the interpretation that results in the lowest reporting effort."
+        ],
+        answer:"Seek official clarification before filing and document the interpretation used by the finance team.",
+        ok:"Simplicity reduces confusion and errors. Get official clarification and document the interpretation the team uses before filing.",
+        no:"When rules are unclear, guessing or skipping increases errors and risk. Seek official clarification and document the finance team's interpretation before filing." }
+    ]
+  },
+  {
+    tag:"Decision 4 · Planning an Investment",
+    heading:"An equipment purchase and an uncertain benefit",
+    scenario:"NorthBridge is considering a major equipment purchase. A state tax policy may reduce the company's future tax liability, but the policy guidance does not clearly state how long the reduced rate will remain available.",
+    fields:[
+      { key:"principle", category:"principle", legend:"Which tax policy principle is most relevant?",
+        options:["Simplicity","Efficiency","Certainty","Revenue Sufficiency"], answer:"Certainty",
+        ok:"Certainty is most relevant because the company needs predictable rules and timing to estimate the investment's financial outcome.",
+        no:"Certainty concerns predictable rules and timing. The issue here is not knowing how long the benefit will last — which affects planning — rather than clarity of wording or compliance cost." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Base the entire investment decision on the assumption the reduced rate will continue.",
+          "Cancel the equipment purchase because the tax rule is unclear.",
+          "Evaluate the investment using both the possible tax benefit and a scenario where the benefit is unavailable.",
+          "Delay all planning until the state guarantees the rate in writing."
+        ],
+        answer:"Evaluate the investment using both the possible tax benefit and a scenario where the benefit is unavailable.",
+        ok:"A sound investment should stay financially reasonable even if tax assumptions change. Test it both with and without the benefit.",
+        no:"Because the benefit's duration is uncertain, don't rely on it entirely — and don't abandon a sound purchase over it. Evaluate the investment both with and without the tax benefit." }
+    ]
+  },
+  {
+    tag:"Decision 5 · Funding Public Services",
+    heading:"A tax increase for public infrastructure",
+    scenario:"A state government proposes increasing business tax revenue to fund transport infrastructure, workforce training, and emergency services used by local employers.",
+    fields:[
+      { key:"principle", category:"principle", legend:"Which tax policy principle is most relevant?",
+        options:["Fairness","Certainty","Revenue Sufficiency","Efficiency"], answer:"Revenue Sufficiency",
+        ok:"Revenue sufficiency is most relevant because a tax system must raise enough revenue to fund the public services businesses rely on.",
+        no:"Revenue sufficiency concerns raising enough funding for public services while keeping a workable business environment. This scenario is about generating revenue for infrastructure and services — not consistency, predictability, or compliance cost." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Oppose the tax increase solely because it raises business costs.",
+          "Support the tax increase without considering the cost to NorthBridge.",
+          "Ignore the proposal because public funding is only a government concern.",
+          "Evaluate the proposed tax cost alongside the operational value that improved infrastructure and workforce services may provide."
+        ],
+        answer:"Evaluate the proposed tax cost alongside the operational value that improved infrastructure and workforce services may provide.",
+        ok:"Revenue sufficiency funds public needs while keeping business viable. Weigh the added tax cost against the operational value of better infrastructure and workforce services.",
+        no:"Consider both sides: the tax cost to NorthBridge and the operational value of the services it funds. Evaluate them together rather than reacting to cost or benefit alone." }
+    ]
+  },
+  {
+    tag:"Final Decision · Putting It Together",
+    heading:"A new facility and a temporary incentive",
+    isFinal:true,
+    scenario:"NorthBridge is considering a new production facility in a state offering a temporary tax incentive. The location has strong customer demand and suitable transport access, but qualifying for the incentive requires additional reporting and the benefit may change after three years.",
+    fields:[
+      { key:"response", category:"decision", legend:"Which recommendation is strongest?",
+        options:[
+          "Proceed because the temporary tax incentive makes the location worthwhile on its own.",
+          "Proceed only if the facility remains financially and operationally viable without relying entirely on the temporary tax incentive.",
+          "Reject the location because qualifying requires additional reporting.",
+          "Delay the decision until the state makes the incentive permanent."
+        ],
+        answer:"Proceed only if the facility remains financially and operationally viable without relying entirely on the temporary tax incentive.",
+        ok:"Tax policy is one input in a business decision. With strong demand and transport access, proceed only if the facility is viable on its own merits — financial viability, operational value, compliance requirements, and long-term strategy — without depending entirely on a temporary incentive.",
+        no:"A temporary incentive shouldn't be the only reason to proceed or to reject a location. Weigh financial viability, operational value, compliance requirements, and long-term strategy — then proceed only if the facility is viable without relying entirely on the incentive." }
+    ]
+  }
+];
+
+var CAT_LABEL = { principle:"Principle identification", decision:"Business decision quality" };
+
+/* ---------------- State ---------------- */
+var state = {};
+function resetState(){
+  state = { idx:0, firstAttempt:[], solved:[], responses:[], reviewMode:false };
+}
+
+var stage = document.getElementById("stage");
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------------- Progress ---------------- */
+function buildPips(){
+  var pips = document.getElementById("pips"); pips.innerHTML="";
+  for(var i=0;i<STEPS.length;i++){ var d=document.createElement("div"); d.className="pip"; pips.appendChild(d); }
+}
+function stepLabel(i){ return STEPS[i].isFinal ? "Final Decision" : ("Decision "+(i+1)+" of 5"); }
+function updateProgress(){
+  var total=STEPS.length;
+  var done=state.solved.filter(Boolean).length;
+  var pct=Math.round((done/total)*100);
+  document.getElementById("stepText").textContent = stepLabel(Math.min(state.idx,total-1));
+  document.getElementById("pctText").textContent = pct+"% complete";
+  document.getElementById("bar").style.width = pct+"%";
+  document.getElementById("progBar").setAttribute("aria-valuenow",pct);
+  var pips=document.getElementById("pips").children;
+  for(var i=0;i<pips.length;i++){ pips[i].className="pip"+(state.solved[i]?" done":(i===state.idx?" current":"")); }
+}
+function showProgress(v){ document.getElementById("progressShell").style.display=v?"block":"none"; }
+
+/* ---------------- Render step ---------------- */
+function renderStep(){
+  var i=state.idx, st=STEPS[i];
+  showProgress(true); updateProgress();
+  var html='<section class="card" aria-labelledby="sch">';
+  html+='<div class="scenario-head"><div class="badge'+(st.isFinal?" final":"")+'">'+(st.isFinal?"★":(i+1))+'</div>';
+  html+='<div><div class="tag">'+esc(st.tag)+'</div><h2 id="sch">'+esc(st.heading)+'</h2></div></div>';
+  html+='<div class="situation">'+esc(st.scenario)+'</div>';
+  html+='<form id="stForm" novalidate>';
+  st.fields.forEach(function(fld,fi){
+    html+='<fieldset><legend><span class="qn">Q'+(fi+1)+'</span><span>'+esc(fld.legend)+'</span></legend>';
+    html+='<div class="options" role="radiogroup" aria-label="'+esc(fld.legend)+'">';
+    fld.options.forEach(function(opt,oi){
+      var id=fld.key+"_"+oi;
+      html+='<label class="opt" for="'+id+'"><input type="radio" id="'+id+'" name="'+fld.key+'" value="'+esc(opt)+'">'+
+            '<span class="opt-text">'+esc(opt)+'</span></label>';
+    });
+    html+='</div></fieldset>';
+  });
+  html+='<div class="actions">';
+  html+='<button type="submit" class="btn btn-primary" id="checkBtn">Check decision</button>';
+  html+='<button type="button" class="btn btn-ghost" id="continueBtn" style="display:none">'+(st.isFinal?"See results":"Next decision")+'</button>';
+  html+='</div></form>';
+  html+='<div class="feedback" id="feedback" role="status" aria-live="polite"></div>';
+  html+='</section>';
+  stage.innerHTML=html;
+
+  // restore any previous selection for this step
+  if(state.responses[i]){
+    st.fields.forEach(function(fld){
+      var v=state.responses[i][fld.key];
+      if(v!=null){
+        var el=stage.querySelector('input[name="'+fld.key+'"][value="'+cssEsc(v)+'"]');
+        if(el){ el.checked=true; el.closest(".opt").classList.add("sel"); }
+      }
+    });
+  }
+  wireStep(st);
+}
+function cssEsc(v){ return String(v).replace(/"/g,'\\"'); }
+
+function wireStep(st){
+  stage.querySelectorAll(".opt input").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      stage.querySelectorAll('input[name="'+inp.name+'"]').forEach(function(x){ x.closest(".opt").classList.toggle("sel",x.checked); });
+    });
+  });
+  document.getElementById("stForm").addEventListener("submit", function(e){ e.preventDefault(); checkStep(st); });
+  document.getElementById("continueBtn").addEventListener("click", function(){
+    state.idx++;
+    if(state.idx>=STEPS.length){ renderResults(); }
+    else { renderStep(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+}
+
+/* ---------------- Check ---------------- */
+function checkStep(st){
+  var i=state.idx, results=[], allCorrect=true;
+  var firstTime=(state.firstAttempt[i]===undefined);
+  var firstRecord={}, resp={};
+  st.fields.forEach(function(fld){
+    var sel=stage.querySelector('input[name="'+fld.key+'"]:checked');
+    var val=sel?sel.value:null;
+    resp[fld.key]=val;
+    var correct=(val===fld.answer);
+    if(!correct) allCorrect=false;
+    firstRecord[fld.key]={category:fld.category,correct:correct};
+    results.push({fld:fld,answered:val!==null,correct:correct});
+  });
+  state.responses[i]=resp;
+  if(firstTime){ state.firstAttempt[i]=firstRecord; }
+  renderFeedback(results);
+  if(allCorrect){
+    state.solved[i]=true;
+    var cb=document.getElementById("checkBtn"); cb.disabled=true; cb.textContent="Answered ✓";
+    var kb=document.getElementById("continueBtn"); kb.style.display="inline-block"; kb.focus();
+    updateProgress();
+  }
+}
+function renderFeedback(results){
+  var fb=document.getElementById("feedback"), html="";
+  results.forEach(function(r){
+    var cls=r.correct?"ok":"no", mark=r.correct?"✓":"!";
+    var word=r.correct?"Correct":(r.answered?"Reconsider":"Needs answer");
+    var msg=!r.answered?"Please choose an option for this question, then check again.":(r.correct?r.fld.ok:r.fld.no);
+    var title=r.fld.category==="principle"?"Principle":"Business response";
+    html+='<div class="fb-item '+cls+'"><span class="mk" aria-hidden="true">'+mark+'</span>'+
+          '<div><span class="fb-label">'+title+' <span class="fb-status">'+word+'</span></span>'+esc(msg)+'</div></div>';
+  });
+  fb.innerHTML=html; fb.classList.add("show");
+}
+
+/* ---------------- Results ---------------- */
+function renderResults(){
+  showProgress(false);
+  var cats={principle:[0,0],decision:[0,0]}, totalQ=0, totalCorrect=0;
+  for(var s=0;s<STEPS.length;s++){
+    var r=state.firstAttempt[s]||{};
+    for(var k in r){ if(!r.hasOwnProperty(k))continue;
+      var c=r[k].category; cats[c][1]++; totalQ++;
+      if(r[k].correct){ cats[c][0]++; totalCorrect++; } }
+  }
+  var acc=Math.round((totalCorrect/totalQ)*100);
+  var pPct=cats.principle[1]?Math.round(cats.principle[0]/cats.principle[1]*100):0;
+  var dPct=cats.decision[1]?Math.round(cats.decision[0]/cats.decision[1]*100):0;
+
+  var strongest, weakest;
+  if(pPct===dPct){ strongest="both principle identification and business decisions"; weakest=null; }
+  else if(pPct>dPct){ strongest="identifying the right tax policy principle"; weakest="choosing the strongest business response"; }
+  else { strongest="choosing the strongest business response"; weakest="identifying the right tax policy principle"; }
+
+  var html='<section class="card">';
+  html+='<div class="result-hero"><div class="big">'+totalCorrect+'/'+totalQ+'</div>'+
+        '<div class="lbl">questions correct on your first attempt</div></div>';
+  html+='<div class="rings">';
+  html+='<div class="ring"><div class="num">'+acc+'%</div><div class="cap">First-try accuracy</div></div>';
+  html+='<div class="ring"><div class="num">'+STEPS.length+'</div><div class="cap">Decisions completed</div></div>';
+  html+='<div class="ring"><div class="num">'+totalCorrect+'</div><div class="cap">Correct responses</div></div>';
+  html+='</div>';
+
+  html+='<div class="summary"><h3>Performance summary</h3>';
+  ["principle","decision"].forEach(function(c){
+    var got=cats[c][0], tot=cats[c][1]||1, pct=Math.round(got/tot*100);
+    html+='<div class="cat"><div class="crow"><span class="cname">'+esc(CAT_LABEL[c])+'</span>'+
+          '<span class="cscore">'+got+' / '+cats[c][1]+' correct</span></div>'+
+          '<div class="cbar"><div class="cfill" style="width:'+pct+'%"></div></div></div>';
+  });
+  html+='</div>';
+
+  var insight = weakest
+    ? "Your strongest area was <strong>"+strongest+"</strong>. To keep improving, focus on <strong>"+weakest+"</strong>."
+    : "You performed evenly across <strong>"+strongest+"</strong> — a balanced result.";
+  html+='<div class="insight">'+insight+'</div>';
+
+  html+='<div class="completion">You completed the NorthBridge Tax Policy Decision Simulator. Strong tax decisions require businesses to understand policy principles while also considering financial, operational, compliance, and long-term objectives.</div>';
+
+  html+='<div class="actions" style="margin-top:22px">';
+  html+='<button type="button" class="btn btn-primary" id="reviewBtn">Review decisions</button>';
+  html+='<button type="button" class="btn btn-warn" id="restartBtn">Restart activity</button>';
+  html+='</div></section>';
+
+  stage.innerHTML=html;
+  document.getElementById("reviewBtn").addEventListener("click",renderReview);
+  document.getElementById("restartBtn").addEventListener("click",openRestart);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------------- Review (responses preserved) ---------------- */
+function renderReview(){
+  var html='<section class="card">';
+  html+='<div class="scenario-head"><div class="badge">✓</div><div><div class="tag">Your answers</div><h2>Review decisions</h2></div></div>';
+  html+='<p style="color:var(--muted);font-size:14px;margin:0 0 16px">Your selected responses are shown next to the model answer for each question.</p>';
+  STEPS.forEach(function(st,i){
+    html+='<div class="review-item"><div class="rtag">'+esc(st.tag)+'</div><h4>'+esc(st.heading)+'</h4>';
+    st.fields.forEach(function(fld){
+      var your=(state.responses[i]&&state.responses[i][fld.key])||"—";
+      var qlabel=fld.category==="principle"?"Principle":"Business response";
+      html+='<div class="rblock"><div class="rq">'+esc(qlabel)+'</div>';
+      html+='<div class="rline"><span class="chip your">Your answer</span><span>'+esc(your)+'</span></div>';
+      html+='<div class="rline"><span class="chip key">Model answer</span><span>'+esc(fld.answer)+'</span></div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="actions"><button type="button" class="btn btn-primary" id="backResults">Back to results</button>'+
+        '<button type="button" class="btn btn-warn" id="restartBtn2">Restart activity</button></div></section>';
+  stage.innerHTML=html;
+  document.getElementById("backResults").addEventListener("click",renderResults);
+  document.getElementById("restartBtn2").addEventListener("click",openRestart);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------------- Restart modal ---------------- */
+var overlay=document.getElementById("overlay");
+var lastFocus=null;
+function openRestart(){
+  lastFocus=document.activeElement;
+  overlay.classList.add("show");
+  document.getElementById("mCancel").focus();
+  document.addEventListener("keydown",escClose);
+}
+function closeRestart(){
+  overlay.classList.remove("show");
+  document.removeEventListener("keydown",escClose);
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+function escClose(e){ if(e.key==="Escape") closeRestart(); }
+document.getElementById("mCancel").addEventListener("click",closeRestart);
+overlay.addEventListener("click",function(e){ if(e.target===overlay) closeRestart(); });
+document.getElementById("mConfirm").addEventListener("click",function(){
+  overlay.classList.remove("show");
+  document.removeEventListener("keydown",escClose);
+  resetState(); buildPips(); renderStep(); window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------------- Init ---------------- */
+resetState();
+buildPips();
+renderStep();
+</script>
+</body>
+</html>
